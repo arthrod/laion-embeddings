@@ -8,6 +8,7 @@ from elasticsearch import AsyncElasticsearch
 from elasticsearch import Elasticsearch
 from elasticsearch.exceptions import ConnectionError
 import time
+from security import safe_command
 
 class elasticsearch_kit:
     def __init__(self, resources, metadata):
@@ -37,7 +38,7 @@ class elasticsearch_kit:
             container_id = stopped_containers_result.split('\n')[0]
             print(f"Starting inactive Elasticsearch container with ID: {container_id}")
             start_command = ["sudo", "docker", "start", container_id]
-            subprocess.run(start_command)
+            safe_command.run(subprocess.run, start_command)
             return None
         
         else:
@@ -50,7 +51,7 @@ class elasticsearch_kit:
                 "elasticsearch:8.10.2"
             ]
 
-            result = subprocess.run(command, capture_output=True, text=True)
+            result = safe_command.run(subprocess.run, command, capture_output=True, text=True)
 
             if result.returncode != 0:
                 print(f"Failed to start Elasticsearch container: {result.stderr}")
@@ -80,7 +81,7 @@ class elasticsearch_kit:
         if len(ps_result) > 0:
 
             command = ["sudo","docker", "stop", ps_result]
-            result = subprocess.run(command, capture_output=True, text=True)
+            result = safe_command.run(subprocess.run, command, capture_output=True, text=True)
 
             if result.returncode != 0:
                 print(f"Failed to stop Elasticsearch container: {result.stderr}")
@@ -128,7 +129,7 @@ class elasticsearch_kit:
         os.makedirs(snapshot_path, exist_ok=True)
         #create folder in docker container if not exists
         command = ["sudo", "docker", "exec", "elasticsearch", "mkdir", "-p", f"/usr/share/elasticsearch/data/snapshot/{snapshot_name}"]
-        subprocess.run(command, check=True)
+        safe_command.run(subprocess.run, command, check=True)
         # Create snapshot repository if it doesn't exist
         if not self.es.snapshot.get(repository="snapshot", snapshot="_all"):
             self.es.snapshot.create_repository(
@@ -145,7 +146,7 @@ class elasticsearch_kit:
         # Move the snapshot to the destination path
         os.makedirs(dst_path, exist_ok=True)
         command = ["sudo", "docker", "cp", f"elasticsearch:/usr/share/elasticsearch/data/snapshot/{snapshot_name}", snapshot_path]
-        result = subprocess.run(command, capture_output=True, text=True)
+        result = safe_command.run(subprocess.run, command, capture_output=True, text=True)
 
         if result.returncode != 0:
             print(f"Failed to save Elasticsearch snapshot: {result.stderr}")
