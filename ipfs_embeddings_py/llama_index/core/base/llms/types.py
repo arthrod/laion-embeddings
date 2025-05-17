@@ -1,5 +1,4 @@
 import base64
-import requests
 from enum import Enum
 from io import BytesIO
 from typing import (
@@ -22,6 +21,7 @@ from llama_index.core.bridge.pydantic import (
 )
 from llama_index.core.constants import DEFAULT_CONTEXT_WINDOW, DEFAULT_NUM_OUTPUTS
 from llama_index.core.schema import ImageType
+from security import safe_requests
 
 try:
     from pydantic import BaseModel as V2BaseModel
@@ -72,7 +72,7 @@ class ImageBlock(BaseModel):
             return self.image_path
         elif self.image_url is not None:
             # load image from URL
-            response = requests.get(self.image_url)
+            response = safe_requests.get(self.image_url)
             return BytesIO(response.content)
         else:
             raise ValueError("No image found in the chat message!")
