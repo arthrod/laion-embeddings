@@ -30,3 +30,4 @@ toml
 torchvision
 einops
 timm
+defusedxml==0.7.1
