@@ -72,7 +72,7 @@ class ImageBlock(BaseModel):
             return self.image_path
         elif self.image_url is not None:
             # load image from URL
-            response = requests.get(self.image_url)
+            response = requests.get(self.image_url, timeout=60)
             return BytesIO(response.content)
         else:
             raise ValueError("No image found in the chat message!")

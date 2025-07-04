@@ -8,7 +8,7 @@ import sys
 
 def create_embeddings(input_text, server_url):
     try:
-        response = requests.post(server_url, json={"inputs": input_text}, headers={'Content-Type': 'application/json'})
+        response = requests.post(server_url, json={"inputs": input_text}, headers={'Content-Type': 'application/json'}, timeout=60)
         response.raise_for_status()  # Raise an error for bad status codes
         embedding = response.json()
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 def create_embeddings(input_text, server_url):
-    response = requests.post(server_url, json={"inputs": input_text}, headers={'Content-Type': 'application/json'})
+    response = requests.post(server_url, json={"inputs": input_text}, headers={'Content-Type': 'application/json'}, timeout=60)
     embedding = response.json()
 
     if isinstance(embedding, list):
